@@ -15,6 +15,7 @@ const state = { type: "all", area: "all", day: null, activeId: null };
 const markers = new Map();
 let map;
 let cluster;
+let routeLine = null;
 
 function visiblePlaces() {
   const day = activeDay();
@@ -140,10 +141,24 @@ function render({ fit = false } = {}) {
     else cluster.addLayer(marker);
   });
 
-  if (fit) fitPlaces(places);
-  fillList(places);
+  drawRoute(dayMode ? places : []);
   updateDayBanner();
   syncTop();
+  if (fit) fitPlaces(places);
+  fillList(places);
+}
+
+function drawRoute(places) {
+  if (routeLine) {
+    map.removeLayer(routeLine);
+    routeLine = null;
+  }
+  if (places.length < 2) return;
+  const latlngs = places.map((place) => [place.lat, place.lng]);
+  routeLine = L.layerGroup([
+    L.polyline(latlngs, { color: "#fffdf8", weight: 8, opacity: 0.95, lineCap: "round", lineJoin: "round", interactive: false }),
+    L.polyline(latlngs, { color: "#1f4e5f", weight: 4, opacity: 0.95, lineCap: "round", lineJoin: "round", interactive: false }),
+  ]).addTo(map);
 }
 
 function markSelected(id) {
@@ -257,10 +272,28 @@ function fillPlans() {
 
 function updateDayBanner() {
   const banner = document.getElementById("day-banner");
+  const links = document.getElementById("day-links");
   const day = activeDay();
   banner.hidden = !day;
+  links.replaceChildren();
   if (!day) return;
   document.getElementById("day-banner-text").textContent = `${day.label} ${day.title}`;
+  day.stops.forEach((stop, index) => {
+    const place = PLACES.find((item) => item.id === stop.placeId);
+    if (!place) return;
+    if (index > 0) {
+      const arrow = document.createElement("span");
+      arrow.className = "day-arrow";
+      arrow.textContent = "→";
+      links.append(arrow);
+    }
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "day-link";
+    button.textContent = `${index + 1} ${place.name}`;
+    button.addEventListener("click", () => openPlace(place.id));
+    links.append(button);
+  });
 }
 
 function openPlace(id) {

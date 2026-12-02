@@ -289,13 +289,19 @@ h1 {
 
 .day-banner {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
+  flex-direction: column;
   gap: 8px;
   margin-top: 8px;
 }
 
 .day-banner[hidden] { display: none; }
+
+.day-banner-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
 
 .day-banner p {
   margin: 0;
@@ -303,13 +309,35 @@ h1 {
   font-weight: 700;
 }
 
-.day-banner button {
+#clear-day {
   min-height: 36px;
   padding: 0 12px;
   border-radius: 999px;
   border: 1px solid var(--sea);
   background: white;
   color: var(--sea-deep);
+}
+
+.day-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+}
+
+.day-link {
+  min-height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: white;
+  color: var(--ink);
+  font-size: 0.82rem;
+}
+
+.day-arrow {
+  color: var(--sea);
+  font-size: 0.85rem;
 }
 
 .row, .plan {
