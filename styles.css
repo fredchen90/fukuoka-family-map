@@ -436,6 +436,28 @@ h1 {
   font-weight: 400;
 }
 
+.day-flight {
+  margin: 0 0 8px;
+  color: var(--sea-deep);
+  font-size: 0.8rem;
+  font-weight: 400;
+  line-height: 1.4;
+}
+
+.day-flight p { margin: 0; }
+
+.day-banner .day-flight {
+  margin: 0;
+  font-weight: 400;
+  font-size: 0.8rem;
+}
+
+.flight-main b { font-weight: 700; }
+
+.flight-live { margin-top: 2px; }
+
+.day-flight a { color: var(--sea); }
+
 #clear-day {
   min-height: 36px;
   padding: 0 12px;

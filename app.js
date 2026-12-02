@@ -245,6 +245,10 @@ function fillPlans() {
     weather.dataset.day = day.id;
     fillWeatherNode(weather, day.id);
     card.append(weather);
+    const flight = document.createElement("div");
+    flight.className = "day-flight";
+    fillFlightNode(flight, day.id);
+    if (!flight.hidden) card.append(flight);
 
     day.stops.forEach((stop, index) => {
       const place = PLACES.find((item) => item.id === stop.placeId);
@@ -492,15 +496,49 @@ function loadWeather() {
     });
 }
 
+const FLIGHTS = {
+  d20: { code: "BR106", route: "桃園 08:00 → 福岡 11:15" },
+  d24: { code: "BR105", route: "福岡 12:15 → 桃園 13:50" },
+};
+
+function fillFlightNode(node, dayId) {
+  const flight = FLIGHTS[dayId];
+  node.replaceChildren();
+  if (!flight) {
+    node.hidden = true;
+    return;
+  }
+  node.hidden = false;
+  const main = document.createElement("p");
+  main.className = "flight-main";
+  const code = document.createElement("b");
+  code.textContent = flight.code;
+  main.append(code, document.createTextNode(` ${flight.route}`));
+  const live = document.createElement("p");
+  live.className = "flight-live";
+  live.append(document.createTextNode("尚未有即時狀態 · "));
+  const link = document.createElement("a");
+  link.href = "https://www.fukuoka-airport.jp/tw/flight/";
+  link.target = "_blank";
+  link.rel = "noopener";
+  link.textContent = "福岡機場看板";
+  live.append(link);
+  node.append(main, live);
+}
+
 function updateDayBanner() {
   const banner = document.getElementById("day-banner");
   const links = document.getElementById("day-links");
   const day = activeDay();
   banner.hidden = !day;
   links.replaceChildren();
-  if (!day) return;
+  if (!day) {
+    document.getElementById("day-flight").hidden = true;
+    return;
+  }
   document.getElementById("day-banner-text").textContent = `${day.label} ${day.title}`;
   fillWeatherNode(document.getElementById("day-weather"), day.id);
+  fillFlightNode(document.getElementById("day-flight"), day.id);
   day.stops.forEach((stop, index) => {
     const place = PLACES.find((item) => item.id === stop.placeId);
     if (!place) return;
