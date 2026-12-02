@@ -35,8 +35,7 @@ button, a {
   left: 0;
   right: 0;
   padding: calc(8px + env(safe-area-inset-top)) 12px 10px;
-  background: rgba(255, 253, 248, 0.94);
-  backdrop-filter: blur(10px);
+  background: #fffdf8;
   border-bottom: 1px solid var(--line);
 }
 
@@ -108,6 +107,10 @@ h1 {
 
 .leaflet-top {
   top: var(--top-h);
+}
+
+.leaflet-top.leaflet-right {
+  right: 8px;
 }
 
 .leaflet-control-zoom a {

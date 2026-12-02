@@ -12,6 +12,7 @@ const TYPES = [
 ];
 
 const state = { type: "all", area: "all", activeId: null };
+const markers = new Map();
 let map;
 let cluster;
 
@@ -79,6 +80,18 @@ function chip(label, pressed, onClick) {
   return button;
 }
 
+function fitPlaces(places) {
+  if (!places.length) return;
+  const bounds = L.latLngBounds(places.map((place) => [place.lat, place.lng]));
+  const top = document.querySelector(".top").getBoundingClientRect().height;
+  map.fitBounds(bounds.pad(0.2), {
+    animate: false,
+    maxZoom: 14,
+    paddingTopLeft: [20, top + 16],
+    paddingBottomRight: [20, 28],
+  });
+}
+
 function render({ fit = false } = {}) {
   renderChips();
   const places = visiblePlaces();
@@ -88,6 +101,7 @@ function render({ fit = false } = {}) {
     : "這個篩選沒有地點";
 
   cluster.clearLayers();
+  markers.clear();
   places.forEach((place) => {
     const marker = L.marker([place.lat, place.lng], {
       icon: pinIcon(place, place.id === state.activeId),
@@ -95,20 +109,20 @@ function render({ fit = false } = {}) {
       keyboard: true,
     });
     marker.on("click", () => openPlace(place.id));
+    markers.set(place.id, marker);
     cluster.addLayer(marker);
   });
 
-  if (fit && places.length) {
-    const bounds = L.latLngBounds(places.map((place) => [place.lat, place.lng]));
-    const top = document.querySelector(".top").getBoundingClientRect().height;
-    map.fitBounds(bounds.pad(0.2), {
-      animate: true,
-      maxZoom: 14,
-      paddingTopLeft: [20, top + 16],
-      paddingBottomRight: [20, 28],
-    });
-  }
+  if (fit) fitPlaces(places);
   fillList(places);
+  syncTop();
+}
+
+function markSelected(id) {
+  markers.forEach((marker, markerId) => {
+    const place = PLACES.find((item) => item.id === markerId);
+    if (place) marker.setIcon(pinIcon(place, markerId === id));
+  });
 }
 
 function fillList(places) {
@@ -162,8 +176,8 @@ function openPlace(id) {
   const place = PLACES.find((item) => item.id === id);
   if (!place) return;
   state.activeId = id;
-  render({ fit: false });
-  map.setView([place.lat, place.lng], Math.max(map.getZoom(), 16), { animate: true });
+  markSelected(id);
+  map.setView([place.lat, place.lng], Math.max(map.getZoom(), 16), { animate: false });
   const body = document.getElementById("sheet-body");
   body.replaceChildren();
 
@@ -218,6 +232,7 @@ function labeled(label, text, className) {
 
 function closeSheet() {
   state.activeId = null;
+  markSelected(null);
   document.getElementById("sheet").hidden = true;
 }
 
@@ -231,10 +246,18 @@ function closePanel(name) {
 }
 
 function init() {
-  map = L.map("map", { zoomControl: false });
-  L.control.zoom({ position: "topleft" }).addTo(map);
-  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+  map = L.map("map", {
+    zoomControl: false,
+    fadeAnimation: false,
+    zoomAnimation: false,
+    markerZoomAnimation: false,
+  }).setView([33.59, 130.4], 11);
+  L.control.zoom({ position: "topright" }).addTo(map);
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
     maxZoom: 19,
+    updateWhenZooming: false,
+    updateWhenIdle: true,
+    keepBuffer: 4,
     attribution: "&copy; OpenStreetMap",
   }).addTo(map);
   cluster = L.markerClusterGroup({
@@ -244,16 +267,10 @@ function init() {
   });
   map.addLayer(cluster);
   map.on("click", () => {
-    if (!document.getElementById("sheet").hidden) {
-      closeSheet();
-      render({ fit: false });
-    }
+    if (!document.getElementById("sheet").hidden) closeSheet();
   });
 
-  document.getElementById("close-sheet").addEventListener("click", () => {
-    closeSheet();
-    render({ fit: false });
-  });
+  document.getElementById("close-sheet").addEventListener("click", closeSheet);
   document.getElementById("open-list").addEventListener("click", () => openPanel("list"));
   document.getElementById("open-plans").addEventListener("click", () => openPanel("plans"));
   document.querySelectorAll("[data-close]").forEach((button) => {
@@ -263,10 +280,7 @@ function init() {
     if (event.key !== "Escape") return;
     closePanel("list");
     closePanel("plans");
-    if (!document.getElementById("sheet").hidden) {
-      closeSheet();
-      render({ fit: false });
-    }
+    if (!document.getElementById("sheet").hidden) closeSheet();
   });
 
   fillPlans();
