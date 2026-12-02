@@ -145,6 +145,8 @@ h1 {
 
 .pin.food { background: var(--camellia); }
 
+.pin.stay { background: var(--gold); }
+
 .pin.on {
   width: 26px;
   height: 26px;
@@ -309,6 +311,63 @@ h1 {
   font-weight: 700;
 }
 
+.day-weather {
+  margin: 0 0 8px;
+  color: var(--sea-deep);
+  font-size: 0.8rem;
+  font-weight: 400;
+  line-height: 1.4;
+}
+
+.weather-now {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.weather-now strong {
+  font-size: 1rem;
+  white-space: nowrap;
+}
+
+.weather-icon {
+  display: inline-flex;
+  flex: none;
+  color: var(--sea);
+}
+
+.weather-icon svg { display: block; }
+
+.weather-shifts {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.weather-shifts::-webkit-scrollbar { display: none; }
+
+.weather-shift {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 3px;
+  color: var(--ink);
+  font-size: 0.75rem;
+}
+
+.weather-next {
+  flex: none;
+  color: var(--sea);
+}
+
+.day-banner .day-weather {
+  margin: 0;
+  font-weight: 400;
+}
+
 #clear-day {
   min-height: 36px;
   padding: 0 12px;
@@ -343,8 +402,30 @@ h1 {
 
 .day-arrow {
   flex: 0 0 auto;
-  color: var(--sea);
-  font-size: 0.85rem;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: var(--sand);
+  color: var(--sea-deep);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.hop {
+  margin: 0 0 8px;
+  color: var(--sea-deep);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.install { margin: 0 0 12px; }
+
+.install button {
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--sea);
+  border-radius: 999px;
+  background: white;
+  color: var(--sea-deep);
 }
 
 .row, .plan {
