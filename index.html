@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1f4e5f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="福岡帶小孩">
+  <title>福岡帶小孩地圖</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <div class="bar">
+      <div>
+        <h1>福岡帶小孩</h1>
+        <p id="count">載入地圖</p>
+      </div>
+      <div class="bar-actions">
+        <button type="button" id="open-list">清單</button>
+        <button type="button" id="open-plans">怎麼排</button>
+      </div>
+    </div>
+    <div class="chips" id="type-chips" role="toolbar" aria-label="類型"></div>
+    <div class="chips" id="area-chips" role="toolbar" aria-label="區域"></div>
+  </header>
+
+  <div id="map" role="application" aria-label="福岡地圖"></div>
+
+  <section id="sheet" class="sheet" hidden>
+    <div class="sheet-card">
+      <div class="sheet-grab" aria-hidden="true"></div>
+      <button type="button" class="icon-close" id="close-sheet" aria-label="關閉">關閉</button>
+      <div id="sheet-body"></div>
+    </div>
+  </section>
+
+  <section id="list-panel" class="panel" hidden>
+    <div class="panel-head">
+      <h2>清單</h2>
+      <button type="button" data-close="list">關閉</button>
+    </div>
+    <div id="list-body" class="panel-body"></div>
+  </section>
+
+  <section id="plan-panel" class="panel" hidden>
+    <div class="panel-head">
+      <h2>怎麼排</h2>
+      <button type="button" data-close="plans">關閉</button>
+    </div>
+    <div id="plan-body" class="panel-body"></div>
+  </section>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+  <script src="places.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
