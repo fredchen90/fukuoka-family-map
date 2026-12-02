@@ -135,6 +135,14 @@ h1 {
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
 }
 
+.pin b {
+  display: block;
+  color: white;
+  font-size: 12px;
+  line-height: 18px;
+  text-align: center;
+}
+
 .pin.food { background: var(--camellia); }
 
 .pin.on {
@@ -279,6 +287,31 @@ h1 {
   padding: 8px 12px calc(20px + env(safe-area-inset-bottom));
 }
 
+.day-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.day-banner[hidden] { display: none; }
+
+.day-banner p {
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+
+.day-banner button {
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--sea);
+  background: white;
+  color: var(--sea-deep);
+}
+
 .row, .plan {
   display: block;
   width: 100%;
@@ -288,6 +321,18 @@ h1 {
   border: 1px solid var(--line);
   border-radius: 14px;
   background: white;
+  color: inherit;
+}
+
+.day-head {
+  display: block;
+  width: 100%;
+  margin: 0 0 8px;
+  padding: 0 0 8px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: transparent;
+  text-align: left;
   color: inherit;
 }
 

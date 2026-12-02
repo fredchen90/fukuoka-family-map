@@ -11,12 +11,16 @@ const TYPES = [
   { id: "rain", label: "下雨備案" },
 ];
 
-const state = { type: "all", area: "all", activeId: null };
+const state = { type: "all", area: "all", day: null, activeId: null };
 const markers = new Map();
 let map;
 let cluster;
 
 function visiblePlaces() {
+  const day = activeDay();
+  if (day) {
+    return dayPlaceIds(day).map((id) => PLACES.find((place) => place.id === id)).filter(Boolean);
+  }
   return PLACES.filter((place) => {
     if (state.area !== "all" && place.area !== state.area) return false;
     if (state.type === "attraction") return place.category === "attraction";
@@ -26,14 +30,27 @@ function visiblePlaces() {
   });
 }
 
-function pinIcon(place, on) {
+function pinIcon(place, on, order) {
   const kind = place.category === "food" ? "food" : "spot";
+  const mark = order ? `<b>${order}</b>` : "";
   return L.divIcon({
     className: "pin-wrap",
-    html: `<span class="pin ${kind}${on ? " on" : ""}"></span>`,
+    html: `<span class="pin ${kind}${on ? " on" : ""}">${mark}</span>`,
     iconSize: [28, 28],
     iconAnchor: [14, 14],
   });
+}
+
+function activeDay() {
+  return DAYS.find((day) => day.id === state.day) || null;
+}
+
+function dayPlaceIds(day) {
+  const ids = [];
+  day.stops.forEach((stop) => {
+    if (stop.placeId && !ids.includes(stop.placeId)) ids.push(stop.placeId);
+  });
+  return ids;
 }
 
 function syncTop() {
@@ -47,21 +64,24 @@ function renderChips() {
   typeHost.replaceChildren();
   areaHost.replaceChildren();
 
-  TYPES.forEach((item) => typeHost.append(chip(item.label, item.id === state.type, () => {
+  TYPES.forEach((item) => typeHost.append(chip(item.label, !state.day && item.id === state.type, () => {
+    state.day = null;
     state.type = item.id;
     state.activeId = null;
     closeSheet();
     render({ fit: true });
   })));
 
-  areaHost.append(chip("全市", state.area === "all", () => {
+  areaHost.append(chip("全市", !state.day && state.area === "all", () => {
+    state.day = null;
     state.area = "all";
     state.activeId = null;
     closeSheet();
     render({ fit: true });
   }));
   Object.entries(AREAS).forEach(([id, label]) => {
-    areaHost.append(chip(label, state.area === id, () => {
+    areaHost.append(chip(label, !state.day && state.area === id, () => {
+      state.day = null;
       state.area = id;
       state.activeId = null;
       closeSheet();
@@ -100,28 +120,37 @@ function render({ fit = false } = {}) {
     ? `顯示 ${places.length} 個 · 藍點景點、紅點美食`
     : "這個篩選沒有地點";
 
+  markers.forEach((marker) => {
+    if (map.hasLayer(marker)) map.removeLayer(marker);
+  });
   cluster.clearLayers();
   markers.clear();
+  const dayMode = Boolean(activeDay());
   places.forEach((place) => {
+    const order = dayMode ? dayPlaceIds(activeDay()).indexOf(place.id) + 1 : null;
     const marker = L.marker([place.lat, place.lng], {
-      icon: pinIcon(place, place.id === state.activeId),
+      icon: pinIcon(place, place.id === state.activeId, order),
       title: place.name,
       keyboard: true,
+      zIndexOffset: order ? 400 - order : 0,
     });
     marker.on("click", () => openPlace(place.id));
     markers.set(place.id, marker);
-    cluster.addLayer(marker);
+    if (dayMode) marker.addTo(map);
+    else cluster.addLayer(marker);
   });
 
   if (fit) fitPlaces(places);
   fillList(places);
+  updateDayBanner();
   syncTop();
 }
 
 function markSelected(id) {
   markers.forEach((marker, markerId) => {
     const place = PLACES.find((item) => item.id === markerId);
-    if (place) marker.setIcon(pinIcon(place, markerId === id));
+    const order = activeDay() ? dayPlaceIds(activeDay()).indexOf(markerId) + 1 : null;
+    if (place) marker.setIcon(pinIcon(place, markerId === id, order || null));
   });
 }
 
@@ -153,23 +182,85 @@ function fillList(places) {
   });
 }
 
+function selectDay(dayId) {
+  state.day = dayId;
+  state.type = "all";
+  state.area = "all";
+  state.activeId = null;
+  closeSheet();
+  closePanel("plans");
+  render({ fit: true });
+}
+
 function fillPlans() {
   const body = document.getElementById("plan-body");
   body.replaceChildren();
-  PLANS.forEach((plan) => {
+  DAYS.forEach((day) => {
     const card = document.createElement("article");
     card.className = "plan";
+    const head = document.createElement("button");
+    head.type = "button";
+    head.className = "day-head";
     const title = document.createElement("strong");
-    title.textContent = plan.title;
+    title.textContent = `${day.label} ${day.title}`;
     const text = document.createElement("span");
-    text.textContent = plan.body;
-    card.append(title, text);
+    text.textContent = day.summary;
+    head.append(title, text);
+    head.addEventListener("click", () => selectDay(day.id));
+    card.append(head);
+
+    day.stops.forEach((stop, index) => {
+      const place = PLACES.find((item) => item.id === stop.placeId);
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "row";
+      const name = document.createElement("strong");
+      name.textContent = `${index + 1}. ${stop.when} ${place ? place.name : stop.text}`;
+      const detail = document.createElement("span");
+      detail.textContent = [stop.text, stop.next].filter(Boolean).join(" ");
+      button.append(name, detail);
+      button.addEventListener("click", () => {
+        selectDay(day.id);
+        if (place) openPlace(place.id);
+      });
+      card.append(button);
+    });
+
+    const backup = document.createElement("p");
+    backup.className = "fine";
+    backup.textContent = `如果累了或下雨：${day.backup}`;
+    card.append(backup);
+    (day.backupPlaces || []).forEach((placeId) => {
+      const place = PLACES.find((item) => item.id === placeId);
+      if (!place) return;
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "row";
+      const name = document.createElement("strong");
+      name.textContent = `備案 ${place.name}`;
+      const detail = document.createElement("span");
+      detail.textContent = place.summary;
+      button.append(name, detail);
+      button.addEventListener("click", () => {
+        selectDay(day.id);
+        openPlace(place.id);
+      });
+      card.append(button);
+    });
     body.append(card);
   });
   const fine = document.createElement("p");
   fine.className = "fine";
-  fine.textContent = "座標來自開放街圖與公開資料。有沒有營業、要不要預約，出發當天再確認。營業時間沒有寫死，避免人到現場發現是過期的。";
+  fine.textContent = "這是 1/20 到 1/24、兩大人和一歲半的調整版。飯店還沒指定，所以沒有標飯店。門票和營業時間出門前再看官網。";
   body.append(fine);
+}
+
+function updateDayBanner() {
+  const banner = document.getElementById("day-banner");
+  const day = activeDay();
+  banner.hidden = !day;
+  if (!day) return;
+  document.getElementById("day-banner-text").textContent = `${day.label} ${day.title}`;
 }
 
 function openPlace(id) {
@@ -273,6 +364,12 @@ function init() {
   document.getElementById("close-sheet").addEventListener("click", closeSheet);
   document.getElementById("open-list").addEventListener("click", () => openPanel("list"));
   document.getElementById("open-plans").addEventListener("click", () => openPanel("plans"));
+  document.getElementById("clear-day").addEventListener("click", () => {
+    state.day = null;
+    state.activeId = null;
+    closeSheet();
+    render({ fit: true });
+  });
   document.querySelectorAll("[data-close]").forEach((button) => {
     button.addEventListener("click", () => closePanel(button.dataset.close));
   });

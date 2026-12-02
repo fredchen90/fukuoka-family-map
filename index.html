@@ -21,11 +21,15 @@
       </div>
       <div class="bar-actions">
         <button type="button" id="open-list">清單</button>
-        <button type="button" id="open-plans">怎麼排</button>
+        <button type="button" id="open-plans">行程</button>
       </div>
     </div>
     <div class="chips" id="type-chips" role="toolbar" aria-label="類型"></div>
     <div class="chips" id="area-chips" role="toolbar" aria-label="區域"></div>
+    <div id="day-banner" class="day-banner" hidden>
+      <p id="day-banner-text"></p>
+      <button type="button" id="clear-day">看全部地點</button>
+    </div>
   </header>
 
   <div id="map" role="application" aria-label="福岡地圖"></div>
@@ -48,7 +52,7 @@
 
   <section id="plan-panel" class="panel" hidden>
     <div class="panel-head">
-      <h2>怎麼排</h2>
+      <h2>五天行程</h2>
       <button type="button" data-close="plans">關閉</button>
     </div>
     <div id="plan-body" class="panel-body"></div>
