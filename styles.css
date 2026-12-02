@@ -320,12 +320,18 @@ h1 {
 
 .day-links {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   gap: 4px 6px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
 }
 
+.day-links::-webkit-scrollbar { display: none; }
+
 .day-link {
+  flex: 0 0 auto;
   min-height: 32px;
   padding: 0 10px;
   border: 1px solid var(--line);
@@ -336,6 +342,7 @@ h1 {
 }
 
 .day-arrow {
+  flex: 0 0 auto;
   color: var(--sea);
   font-size: 0.85rem;
 }

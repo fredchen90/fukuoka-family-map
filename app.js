@@ -301,7 +301,6 @@ function openPlace(id) {
   if (!place) return;
   state.activeId = id;
   markSelected(id);
-  map.setView([place.lat, place.lng], Math.max(map.getZoom(), 16), { animate: false });
   const body = document.getElementById("sheet-body");
   body.replaceChildren();
 
@@ -336,6 +335,22 @@ function openPlace(id) {
   body.append(link);
 
   document.getElementById("sheet").hidden = false;
+  revealPlace(place);
+}
+
+function revealPlace(place) {
+  const top = document.querySelector(".top").getBoundingClientRect().height + 12;
+  const card = document.querySelector("#sheet .sheet-card");
+  const bottom = card ? Math.min(card.getBoundingClientRect().height, window.innerHeight * 0.46) + 12 : 24;
+  if (state.day) {
+    map.panInside([place.lat, place.lng], {
+      animate: false,
+      paddingTopLeft: [20, top],
+      paddingBottomRight: [20, bottom],
+    });
+    return;
+  }
+  map.setView([place.lat, place.lng], Math.max(map.getZoom(), 16), { animate: false });
 }
 
 function paragraph(className, text) {
@@ -388,6 +403,8 @@ function init() {
     showCoverageOnHover: false,
     maxClusterRadius: 46,
     spiderfyOnMaxZoom: true,
+    animate: false,
+    animateAddingMarkers: false,
   });
   map.addLayer(cluster);
   map.on("click", () => {
