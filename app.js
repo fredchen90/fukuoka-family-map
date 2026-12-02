@@ -528,7 +528,14 @@ function openPlace(id) {
   body.replaceChildren();
 
   const title = document.createElement("h2");
-  title.textContent = place.name;
+  title.append(document.createTextNode(place.name));
+  const showButton = document.createElement("button");
+  showButton.type = "button";
+  showButton.className = "show-to";
+  showButton.setAttribute("aria-label", "給對方看");
+  showButton.textContent = "あ";
+  showButton.addEventListener("click", () => openShow(place));
+  title.append(showButton);
   const ja = document.createElement("p");
   ja.className = "ja";
   ja.textContent = place.nameJa;
@@ -592,7 +599,23 @@ function labeled(label, text, className) {
   return node;
 }
 
+function addressForShow(address) {
+  return address.replaceAll("區", "区").replaceAll("縣", "県").replaceAll("站", "駅");
+}
+
+function openShow(place) {
+  document.getElementById("show-name").textContent = place.nameJa;
+  document.getElementById("show-address").textContent = addressForShow(place.address);
+  document.getElementById("copy-note").hidden = true;
+  document.getElementById("show-panel").hidden = false;
+}
+
+function closeShow() {
+  document.getElementById("show-panel").hidden = true;
+}
+
 function closeSheet() {
+  closeShow();
   state.activeId = null;
   markSelected(null);
   document.getElementById("sheet").hidden = true;
@@ -668,6 +691,18 @@ function init() {
   });
 
   document.getElementById("close-sheet").addEventListener("click", closeSheet);
+  document.getElementById("close-show").addEventListener("click", closeShow);
+  document.getElementById("copy-ja").addEventListener("click", async () => {
+    const text = `${document.getElementById("show-name").textContent}\n${document.getElementById("show-address").textContent}`;
+    try {
+      await navigator.clipboard.writeText(text);
+      document.getElementById("copy-note").textContent = "已複製";
+      document.getElementById("copy-note").hidden = false;
+    } catch {
+      document.getElementById("copy-note").hidden = false;
+      document.getElementById("copy-note").textContent = "請手動選取文字";
+    }
+  });
   document.getElementById("open-list").addEventListener("click", () => openPanel("list"));
   document.getElementById("open-plans").addEventListener("click", () => openPanel("plans"));
   document.getElementById("clear-day").addEventListener("click", () => {
@@ -681,6 +716,10 @@ function init() {
   });
   document.addEventListener("keydown", (event) => {
     if (event.key !== "Escape") return;
+    if (!document.getElementById("show-panel").hidden) {
+      closeShow();
+      return;
+    }
     closePanel("list");
     closePanel("plans");
     if (!document.getElementById("sheet").hidden) closeSheet();

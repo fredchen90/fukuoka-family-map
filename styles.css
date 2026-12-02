@@ -212,6 +212,74 @@ h1 {
   font-size: 0.92rem;
 }
 
+.show-to {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  margin: 0 0 3px 6px;
+  padding: 0;
+  vertical-align: middle;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: white;
+  color: var(--sea);
+  font-size: 0.85rem;
+  line-height: 1;
+}
+
+.show-panel {
+  position: absolute;
+  z-index: 1300;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: white;
+  color: #111;
+  padding: calc(16px + env(safe-area-inset-top)) 24px calc(24px + env(safe-area-inset-bottom));
+}
+
+.show-panel[hidden] { display: none; }
+
+#close-show {
+  align-self: flex-end;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid #ccc;
+  border-radius: 999px;
+  background: white;
+}
+
+#show-name {
+  margin: 28px 0 20px;
+  font-size: 2rem;
+  line-height: 1.35;
+  font-weight: 700;
+}
+
+#show-address {
+  margin: 0;
+  font-size: 1.35rem;
+  line-height: 1.55;
+}
+
+#copy-ja {
+  margin-top: auto;
+  min-height: 48px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--sea);
+  color: white;
+  font-weight: 700;
+}
+
+.copy-note {
+  margin: 8px 0 0;
+  text-align: center;
+  color: var(--sea-deep);
+}
+
 .meta {
   display: flex;
   flex-wrap: wrap;
